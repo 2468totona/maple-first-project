@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>大肥魚接白飯</title>
+<style>
+  body { margin:0; font-family: sans-serif; background: linear-gradient(#ffe8c9,#ffd6e0); text-align:center; overflow:hidden; }
+  h1 { color:#2456a6; margin:12px 0 4px; font-size:24px; }
+  p { margin:4px 0; color:#555; }
+  #game { position:relative; width:min(92vw,420px); height:520px; margin:10px auto; background:rgba(255,255,255,.65); border-radius:18px; overflow:hidden; box-shadow:0 8px 24px rgba(0,0,0,.15); touch-action:none; }
+  #whale { position:absolute; bottom:12px; left:170px; font-size:54px; transform:translateX(-50%); user-select:none; }
+  .item { position:absolute; font-size:34px; transform:translateX(-50%); user-select:none; }
+  #score { font-size:20px; font-weight:bold; color:#c0392b; }
+  button { background:#2456a6; color:white; border:0; padding:10px 20px; border-radius:999px; font-size:16px; cursor:pointer; }
+</style>
+</head>
+<body>
+<h1>🐳 大肥魚接白飯</h1>
+<p>移動滑鼠、手指或左右鍵，讓大肥魚接住白飯和楓葉</p>
+<p id="score">分數：0　時間：30</p>
+<div id="game"><div id="whale">🐳</div></div>
+<button onclick="start()">開始遊戲</button>
+<script>
+const game=document.getElementById('game'), whale=document.getElementById('whale'), scoreEl=document.getElementById('score');
+let x=210, score=0, time=30, playing=false, timer=null, spawner=null;
+function move(clientX){ const r=game.getBoundingClientRect(); x=Math.max(30,Math.min(r.width-30,clientX-r.left)); whale.style.left=x+'px'; }
+game.addEventListener('pointermove',e=>move(e.clientX));
+game.addEventListener('pointerdown',e=>move(e.clientX));
+document.addEventListener('keydown',e=>{ if(e.key==='ArrowLeft') x=Math.max(30,x-28); if(e.key==='ArrowRight') x=Math.min(game.clientWidth-30,x+28); whale.style.left=x+'px'; });
+function spawn(){
+  if(!playing) return;
+  const el=document.createElement('div'); el.className='item';
+  const isRice=Math.random()<0.7; el.textContent=isRice?'🍚':'🍁';
+  el.dataset.point=isRice?10:5;
+  el.style.left=(30+Math.random()*(game.clientWidth-60))+'px'; el.style.top='-40px';
+  game.appendChild(el);
+  let y=-40; const speed=2.2+Math.random()*2.2;
+  const fall=setInterval(()=>{
+    if(!playing){ clearInterval(fall); el.remove(); return; }
+    y+=speed; el.style.top=y+'px';
+    const ix=parseFloat(el.style.left);
+    if(y>game.clientHeight-82 && y<game.clientHeight-20 && Math.abs(ix-x)<48){
+      score+=Number(el.dataset.point); update(); clearInterval(fall); el.remove();
+    } else if(y>game.clientHeight){ clearInterval(fall); el.remove(); }
+  },16);
+}
+function update(){ scoreEl.textContent=`分數：${score}　時間：${time}`; }
+function start(){
+  score=0; time=30; playing=true; update();
+  document.querySelectorAll('.item').forEach(e=>e.remove());
+  clearInterval(timer); clearInterval(spawner);
+  spawner=setInterval(spawn,650); spawn();
+  timer=setInterval(()=>{ time--; update(); if(time<=0){ playing=false; clearInterval(timer); clearInterval(spawner); alert(`遊戲結束！大肥魚吃到 ${score} 分的白飯，謝謝主人餵我！`); } },1000);
+}
+</script>
+</body>
+</html>
